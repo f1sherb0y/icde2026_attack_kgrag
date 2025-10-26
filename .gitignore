@@ -6,7 +6,6 @@ kgs/**/*.jsonl
 paper.txt
 !retrieve/test.py
 # Local datasets and archives
-data
 data.zip
 answer
 .vscode

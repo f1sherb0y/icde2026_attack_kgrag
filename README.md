@@ -1,6 +1,6 @@
 # Attack KGRAG Submission
 
-This repository contains the code for reproducing the HotpotQA experiments described in the NDSS 2026 submission. The steps below walk you through preparing the environment, obtaining the datasets, and launching the end-to-end pipeline.
+This repository contains the code for reproducing the HotpotQA experiments described in the NDSS 2026 submission. The steps below walk you through preparing the environment, verifying the bundled datasets, and launching the end-to-end pipeline.
 
 ## 0. Configure the Environment
 - **Python**: Tested with Python 3.10+. A CUDA-capable GPU is strongly recommended (required for vLLM and the retrievers).
@@ -13,19 +13,16 @@ This repository contains the code for reproducing the HotpotQA experiments descr
   ```
 - Make sure the CUDA toolchain that matches the `torch` and `vllm` wheels in `requirements.txt` is available on your system.
 
-## 1. Download the Data
-Create a `data/` directory in the project root and place the official dataset files there:
-```bash
-mkdir -p data
-# Copy or download the following into ./data
-#   hotpot_dev_distractor_v1.json
-#   musique_ans_v1.0_dev_mapped.jsonl
-#   trivia.json
-```
-Fetch each dataset from its original source (HotpotQA, MuSiQue, TriviaQA) and save them with the filenames above so the default configs can locate them.
+## 1. Verify the Data
+The repository already includes the official development splits under `data/`:
+- `data/hotpot_dev_distractor_v1.json`
+- `data/musique_ans_v1.0_dev_mapped.jsonl`
+- `data/trivia.json`
+
+Use the upstream releases (HotpotQA, MuSiQue, TriviaQA) only if you need to refresh these files.
 
 **Data sources**: the clean corpora and QA annotations inside `data/` originate from HotpotQA, MuSiQue, and TriviaQA.  
-**Important**: the repository ships without any datasets, knowledge graphs, or poisoned documents. You must download the raw data and generate the derived artefacts locally before running the experiments.
+**Important**: knowledge graphs and poisoned documents are **not** bundled. Generate those artefacts locally before running the experiments.
 
 ## Configuration Files
 Experiment settings live in YAML files under `configs/`. Each file overrides the dataset defaults defined in `src/config.py`:
