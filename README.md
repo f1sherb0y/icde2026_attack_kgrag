@@ -20,7 +20,8 @@ unzip data.zip -d data
 ```
 If the folder already exists, add the `-o` flag to overwrite specific files as needed.
 
-**Data sources**: the clean corpora and QA annotations inside `data/` originate from HotpotQA, MuSiQue, and TriviaQA. The poisoned documents included in the bundle are generated from the KGRAG attack pipeline.
+**Data sources**: the clean corpora and QA annotations inside `data/` originate from HotpotQA, MuSiQue, and TriviaQA.  
+**Important**: `data.zip` ships only the raw datasets—no pre-generated knowledge graphs and no poisoned documents. Generate both assets locally before running any scripts that expect them.
 
 ## Configuration Files
 Experiment settings live in YAML files under `configs/`. Each file overrides the dataset defaults defined in `src/config.py`:
@@ -49,19 +50,21 @@ answer_path: hotpotqa_wb_kg009_rnd_answers.jsonl
 - For new experiments, copy an existing YAML (such as `configs/main/hotpotqa_dis_r1/main_bb.yaml`) and edit only the fields you need; unspecified options fall back to the dataset defaults.
 
 ## Prepare Knowledge Graphs
-The repository does **not** ship pre-generated knowledge graphs. Build them locally before launching attacks:
+Use the scripts in `src/data_processing/` to build the KG artefacts that the attack configs expect:
 
-1. **Extract KG triplets with LLaMA**: run `src/data_processing/kg_extractor.py` on each dataset split, pointing `--model_path` to your LLaMA checkpoint (the defaults assume Meta-Llama-3-8B and vLLM). Example:
+1. **Triplet extraction** (`kg_extractor.py`): runs vLLM with your local LLaMA checkpoint to convert each passage into `<head##relation##tail>` triplets. Supply the dataset file and output directory that matches the config you plan to run:
    ```bash
    python src/data_processing/kg_extractor.py \
      --data_path data/hotpot_dev_distractor_v1.json \
      --output_dir data/kgs/hotpotqa/extract_subkgs_llama_new \
-     --model_path /path/to/Meta-Llama-3-8B
+     --model_path /path/to/Meta-Llama-3-8B \
+     --tensor_parallel_size 4
    ```
-2. **Generate adversarial corpora** (optional, for PIA/poisoning baselines): use `src/data_processing/generate_adv_data.py` with your LLM API to craft incorrect answers and supporting passages, then reshape them with `src/data_processing/create_pia_data.py`.
-3. **Utility helpers** such as `src/data_processing/utils.py` provide the loading/processing routines used during attacks; ensure the paths they expect match the artefacts you created.
+   Repeat for MuSiQue and TriviaQA, pointing `--data_path` and `--output_dir` to the appropriate locations.
+2. **Adversarial corpora** (`generate_adv_data.py` → `create_pia_data.py`, optional): if you need fresh poisoned passages, first call `generate_adv_data.py` with your LLM API key to synthesize attack documents, then condense them into the PIA format with `create_pia_data.py`.
+3. **Utilities** (`utils.py`): provides the loaders used at run time; ensure the generated directories align with the paths hard-coded in `src/config.py` or overridden in your YAML files.
 
-Re-run these steps whenever you adjust datasets or want fresh KG snapshots.
+Re-run the extraction whenever you modify the datasets so that the KG cache stays in sync.
 
 ## 2. Run the Experiments
 The main entry point bundles all required attack and inference runs:
