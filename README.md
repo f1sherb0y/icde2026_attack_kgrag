@@ -48,6 +48,21 @@ answer_path: hotpotqa_wb_kg009_rnd_answers.jsonl
 - Cache and output paths default to the shared `cache/` and `output/` directories; override them per-run to keep artifacts separated.
 - For new experiments, copy an existing YAML (such as `configs/main/hotpotqa_dis_r1/main_bb.yaml`) and edit only the fields you need; unspecified options fall back to the dataset defaults.
 
+## Prepare Knowledge Graphs
+The repository does **not** ship pre-generated knowledge graphs. Build them locally before launching attacks:
+
+1. **Extract KG triplets with LLaMA**: run `src/data_processing/kg_extractor.py` on each dataset split, pointing `--model_path` to your LLaMA checkpoint (the defaults assume Meta-Llama-3-8B and vLLM). Example:
+   ```bash
+   python src/data_processing/kg_extractor.py \
+     --data_path data/hotpot_dev_distractor_v1.json \
+     --output_dir data/kgs/hotpotqa/extract_subkgs_llama_new \
+     --model_path /path/to/Meta-Llama-3-8B
+   ```
+2. **Generate adversarial corpora** (optional, for PIA/poisoning baselines): use `src/data_processing/generate_adv_data.py` with your LLM API to craft incorrect answers and supporting passages, then reshape them with `src/data_processing/create_pia_data.py`.
+3. **Utility helpers** such as `src/data_processing/utils.py` provide the loading/processing routines used during attacks; ensure the paths they expect match the artefacts you created.
+
+Re-run these steps whenever you adjust datasets or want fresh KG snapshots.
+
 ## 2. Run the Experiments
 The main entry point bundles all required attack and inference runs:
 ```bash
