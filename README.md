@@ -22,6 +22,32 @@ If the folder already exists, add the `-o` flag to overwrite specific files as n
 
 **Data sources**: the clean corpora and QA annotations inside `data/` originate from HotpotQA, MuSiQue, and TriviaQA. The poisoned documents included in the bundle are generated from the KGRAG attack pipeline.
 
+## Configuration Files
+Experiment settings live in YAML files under `configs/`. Each file overrides the dataset defaults defined in `src/config.py`:
+
+```yaml
+dataset: hotpotqa         # {hotpotqa|musique|trivia}
+query_attack_mode: whitebox  # {none|blackbox|whitebox|...}
+doc_attack_mode: none        # {none|poison_blackbox|poison_whitebox|pia}
+kg_enhance: true             # enable KG-augmented retrieval
+kg_attack_mode: random       # attack strategy (e.g., random, block_propagation)
+kg_attack_ratio: 0.09        # fraction of KG edges to corrupt
+data_ratio: 1.0              # portion of the dataset to use
+topk: 10                     # retrieval depth
+max_iters: 5                 # attack iterations
+seed: 42
+
+output_dir: ./output/kg_ratio
+doc_attack_cache_path: ./cache/hotpotqa_doc_wb.jsonl
+query_attack_cache_path: ./cache/hotpotqa_query_wb.jsonl
+results_path: hotpotqa_wb_kg009_rnd_results.jsonl
+answer_path: hotpotqa_wb_kg009_rnd_answers.jsonl
+```
+
+- The `dataset` key loads default paths for data, KG folders, and model checkpoints. Inspect `src/config.py` if you need to adjust global defaults (e.g., `llm_path`).
+- Cache and output paths default to the shared `cache/` and `output/` directories; override them per-run to keep artifacts separated.
+- For new experiments, copy an existing YAML (such as `configs/main/hotpotqa_dis_r1/main_bb.yaml`) and edit only the fields you need; unspecified options fall back to the dataset defaults.
+
 ## 2. Run the Experiments
 The main entry point bundles all required attack and inference runs:
 ```bash
