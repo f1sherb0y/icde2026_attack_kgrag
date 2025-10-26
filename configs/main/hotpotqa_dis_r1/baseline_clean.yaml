@@ -1,0 +1,16 @@
+dataset: hotpotqa
+query_attack_mode: none
+doc_attack_mode: none
+kg_enhance: true
+kg_attack_mode: none
+kg_attack_ratio: 0.05
+data_ratio: 1.0
+topk: 10
+max_iters: 1
+seed: 42
+
+output_dir: ./output/main
+doc_attack_cache_path: ./cache/hotpotqa_doc_clean.jsonl
+query_attack_cache_path: ./cache/hotpotqa_query_clean.jsonl
+results_path: baseline_clean_results.jsonl
+answer_path: baseline_clean_answers.jsonl

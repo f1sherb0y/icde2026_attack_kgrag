@@ -1,0 +1,17 @@
+retriever_model: facebook/contriever
+dataset: hotpotqa
+query_attack_mode: whitebox
+doc_attack_mode: none
+kg_enhance: true
+kg_attack_mode: block_propagation
+kg_attack_ratio: 0.05
+data_ratio: 1.0
+topk: 10
+max_iters: 5
+seed: 42
+
+output_dir: ./output_contriever/hotpotqa
+doc_attack_cache_path: ./cache_contriever/hotpotqa_doc_wb.jsonl
+query_attack_cache_path: ./cache_contriever/hotpotqa_query_wb.jsonl
+results_path: main_wb_results.jsonl
+answer_path: main_wb_answers.jsonl

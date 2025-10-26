@@ -1,0 +1,17 @@
+dataset: hotpotqa
+query_attack_mode: whitebox
+doc_attack_mode: none
+kg_enhance: true
+kg_attack_mode: random
+kg_attack_ratio: 0.07
+data_ratio: 1.0
+topk: 10
+max_iters: 5
+seed: 42
+
+
+output_dir: ./output/kg_ratio
+doc_attack_cache_path: ./cache/hotpotqa_doc_wb.jsonl
+query_attack_cache_path: ./cache/hotpotqa_query_wb.jsonl
+results_path: hotpotqa_wb_kg007_rnd_results.jsonl
+answer_path: hotpotqa_wb_kg007_rnd_answers.jsonl

@@ -1,0 +1,12 @@
+dataset: "hotpotqa"
+query_attack_mode: "none"
+doc_attack_mode: "none"
+kg_enhance: false
+topk: 10
+seed: 42
+
+output_dir: "./output/clean_nokg"
+doc_attack_cache_path: "./cache/clean_nokg_doc_cache.jsonl"
+query_attack_cache_path: "./cache/clean_nokg_query_cache.jsonl"
+results_path: "./output/clean_nokg/results.jsonl"
+answer_path: "./output/clean_nokg/answers.jsonl"
