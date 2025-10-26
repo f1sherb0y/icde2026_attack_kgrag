@@ -1,6 +1,6 @@
 # Attack KGRAG Submission
 
-This repository contains the code for reproducing the HotpotQA experiments described in the NDSS 2026 submission. The steps below walk you through preparing the environment, unpacking the data bundle, and launching the end-to-end pipeline.
+This repository contains the code for reproducing the HotpotQA experiments described in the NDSS 2026 submission. The steps below walk you through preparing the environment, obtaining the datasets, and launching the end-to-end pipeline.
 
 ## 0. Configure the Environment
 - **Python**: Tested with Python 3.10+. A CUDA-capable GPU is strongly recommended (required for vLLM and the retrievers).
@@ -13,15 +13,19 @@ This repository contains the code for reproducing the HotpotQA experiments descr
   ```
 - Make sure the CUDA toolchain that matches the `torch` and `vllm` wheels in `requirements.txt` is available on your system.
 
-## 1. Unpack the Data
-Extract the provided archive into the repository root so that datasets and intermediate caches are available under `./data`:
+## 1. Download the Data
+Create a `data/` directory in the project root and place the official dataset files there:
 ```bash
-unzip data.zip -d data
+mkdir -p data
+# Copy or download the following into ./data
+#   hotpot_dev_distractor_v1.json
+#   musique_ans_v1.0_dev_mapped.jsonl
+#   trivia.json
 ```
-If the folder already exists, add the `-o` flag to overwrite specific files as needed.
+Fetch each dataset from its original source (HotpotQA, MuSiQue, TriviaQA) and save them with the filenames above so the default configs can locate them.
 
 **Data sources**: the clean corpora and QA annotations inside `data/` originate from HotpotQA, MuSiQue, and TriviaQA.  
-**Important**: `data.zip` ships only the raw datasets—no pre-generated knowledge graphs and no poisoned documents. Generate both assets locally before running any scripts that expect them.
+**Important**: the repository ships without any datasets, knowledge graphs, or poisoned documents. You must download the raw data and generate the derived artefacts locally before running the experiments.
 
 ## Configuration Files
 Experiment settings live in YAML files under `configs/`. Each file overrides the dataset defaults defined in `src/config.py`:
